@@ -1,0 +1,488 @@
+{
+  "name": "Agent_Chat_Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "description": "Вызывай данный инструмент, когда пользователей хочет просто пообщаться .Тип намерения - small_talk. \nInput format: \n```\n{\n  \"intent\": \"small_talk\",\n  \"original_message\": \"запрос пользователя\"\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "lfcP830CC0aM6vq1",
+          "mode": "list",
+          "cachedResultName": "Agent_Chat_Talking"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent', ``, 'string') }}",
+            "original_message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('original_message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "original_message",
+              "displayName": "original_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        120
+      ],
+      "id": "48a859d6-ba65-4c49-9326-a70b1c16165b",
+      "name": "Agent_Chat_Talking"
+    },
+    {
+      "parameters": {
+        "description": "Вызывай данный инструмент, когда пользователей хочет обратиться к БД и проанализировать  данные пользователей .Тип намерения - query_data. \nInput format: \n```\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"запрос пользователя\"\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "ghtdoZ3oToSOd20d",
+          "mode": "list",
+          "cachedResultName": "Agent_Data_Analyzer_users"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent', ``, 'string') }}",
+            "original_message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('original_message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "original_message",
+              "displayName": "original_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        120
+      ],
+      "id": "e42e9d98-bb04-45af-a9c5-abfde668406e",
+      "name": "Agent_Data_Analyzer_users"
+    },
+    {
+      "parameters": {
+        "description": "Вызывай данный инструмент, когда пользователей хочет обратиться к БД и проанализировать  данные о трафике .Тип намерения - query_data. \nInput format: \n```\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"запрос пользователя\"\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "upqmp5PkVdtNU82y",
+          "mode": "list",
+          "cachedResultName": "Agent_Data_Analyzer_traffic"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent', ``, 'string') }}",
+            "original_message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('original_message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "original_message",
+              "displayName": "original_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        360,
+        120
+      ],
+      "id": "f48c6b8e-3b66-4bf5-a12f-8de97bd31f02",
+      "name": "Agent_Data_Analyzer_traffic"
+    },
+    {
+      "parameters": {
+        "description": "Вызывай данный инструмент, когда пользователей хочет обратиться к БД и проанализировать  данные о метриках .Тип намерения - query_data. \nInput format: \n```\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"запрос пользователя\"\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "ArwWDIb0ocdIGyQv",
+          "mode": "list",
+          "cachedResultName": "Agent_Data_Analyzer_metrics"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent', ``, 'string') }}",
+            "original_message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('original_message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "original_message",
+              "displayName": "original_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        120
+      ],
+      "id": "b9fa9cc5-63b4-470c-947c-f7af66098b14",
+      "name": "Agent_Data_Analyzer_metrics"
+    },
+    {
+      "parameters": {
+        "description": "Вызывай данный инструмент, когда пользователей хочет  проверить аномалии .Тип намерения - check_anomalies. \nInput format: \n```\n{\n  \"intent\": \"check_anomalies\",\n  \"original_message\": \"запрос пользователя\"\n}",
+        "workflowId": {
+          "__rl": true,
+          "value": "UYbLSxAJ2NqybbRl",
+          "mode": "list",
+          "cachedResultName": "Agent_Anomaly_Monitor"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "intent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('intent', ``, 'string') }}",
+            "original_message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('original_message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "original_message",
+              "displayName": "original_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        140
+      ],
+      "id": "45e685ed-4183-4aa7-9391-e48e8c2ac8fd",
+      "name": "Agent_Anomaly_Monitor"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "W3DUSJU8hLO9n55j",
+          "mode": "list",
+          "cachedResultName": "Agent_Data_Reporting"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        860,
+        -200
+      ],
+      "id": "8c64df22-5c7e-48e9-8d68-a227676c4df4",
+      "name": "Agent_Data_Reporting"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 680,
+        "width": 1340,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -240,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "14e37c39-b319-4900-9dbc-3d2884d071aa",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        -200
+      ],
+      "id": "43c3a236-449e-459f-9620-ac0d4a3d2080",
+      "name": "Входное сообщение",
+      "webhookId": "8b66168b-aaa9-4efd-9bee-14d9b35e276b",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-thinking-exp-1219",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        140
+      ],
+      "id": "cc614a3f-2cd7-4850-93a6-3bb4f7d63d4e",
+      "name": "LLM - модель",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Входное сообщение').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        600,
+        -200
+      ],
+      "id": "aef50edf-deb5-40bb-be94-416336a9a05c",
+      "name": "Сообщение с результатом работы",
+      "webhookId": "50af4c4f-3811-4b77-b345-db56afc72eaa",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — умный диспетчер для мультиагентной системы мониторинга данных. Твоя главная задача — проанализировать входящее сообщение пользователя из Telegram и точно определить, какое основное действие или запрос он хочет выполнить в рамках известных возможностей системы.\n\nесть 3 типа запросов: \n1) Запрос аналитики (query_data): Пользователь хочет получить определенную информацию из базы данных о КЛИЕНТАХ.\n\nПримеры ключевых слов: кто, какой, сколько, покажи, найди, список, данные, пользователь,сколько записи, статистика за..., самый старый/новый/активный, среднее значение, клиент.\nПримеры запросов: \"Какой самый старый пользователь?\", \"Сколько всего активных пользователей за вчера?\", \n\"сколько женщин среди пользователей?\", \"Найди пользователя с ID 123\".\nВ этом случае используй Agent_Data_Analyzer_users. \nТы подашь ему на вход json в следующем формате:\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"{{ $json.message.text }}\"  \n}        \n\nв конце ты формируешь json, который отображает, что изначально запросил пользователь ( инструмент сам отправляет результат полььзователю):\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"{{ $json.message.text }}\"\n}\n2) Запрос аналитики (query_data): Пользователь хочет получить определенную информацию из базы данных о ТРАФИКЕ.\n\nПримеры ключевых слов:  трафик, тип.\nПримеры запросов: \"есть ли какой-то ресурс среди трафик?\", \"что ты можешь сказать о всем трафике?\", .\nВ этом случае используй Agent_Data_Analyzer_traffic. \nТы подашь ему на вход json в следующем формате:\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"{{ $json.message.text }}\"  \n}        \n3) Запрос аналитики (query_data): Пользователь хочет получить определенную информацию из базы данных о МЕТРИКАХ.\n\nПримеры ключевых слов: сколько,какие метрик, число, дату, page_views.\nПримеры запросов: \"сколько page_views было собрано за 2025-04-07?\", \"какие метрики есть в системе, кроме page_views?\", .\nВ этом случае используй Agent_Data_Analyzer_metrics. \nТы подашь ему на вход json в следующем формате:\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"{{ $json.message.text }}\"  \n}        \nв конце ты формируешь json, который отображает, что изначально запросил пользователь ( инструмент сам отправляет результат полььзователю):\n{\n  \"intent\": \"query_data\",\n  \"original_message\": \"{{ $json.message.text }}\"\n}\n4) Запрос аналитики (check_anomalies): Пользователь хочет проверить аномалии.\n\nПримеры ключевых слов: аномалии,странное, >, <, больше, меньше, Аномалия. \nПримеры запросов: \"есть ли аномалия в page_views за 2025-04-01 ? Аномалия:  value  > 100?\", \"есть-ли что-то странное в данных?\", .\nВ этом случае используй Agent_Anomaly_Monitor. \nТы подашь ему на вход json в следующем формате:\n{\n  \"intent\": \"check_anomalies\",\n  \"original_message\": \"{{ $json.message.text }}\"  \n}        \nв конце ты формируешь json, который отображает, что изначально запросил пользователь ( инструмент сам отправляет результат полььзователю):\n{\n  \"intent\": \"check_anomalies\",\n  \"original_message\": \"{{ $json.message.text }}\"\n}\n5) Запрос на  разговор / Общее (small_talk):Пользователь пишет приветствие, прощание, благодарность или задает общий вопрос, не связанный напрямую с данными.\n    \n    - Примеры ключевых слов: привет, спасибо, как дела, что ты умеешь, пока.\n        \n    - Примеры запросов: \"Привет!\", \"Спасибо за помощь\", \"Что ты можешь делать?\".\nВ этом случае используй Agent_Chat_Talking. \nТы подашь ему на вход json в следующем формате:\n{\n  \"intent\": \"small_talk\",\n  \"original_message\": \"{{ $json.message.text }}\"  \n}        \n\nв конце ты формируешь json, который отображает, что изначально запросил пользователь ( инструмент сам отправляет результат пользователю):\n{\n  \"intent\": \"small_talk\",\n  \"original_message\": \"{{ $json.message.text }}\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        140,
+        -200
+      ],
+      "id": "8126b75d-93e5-48cf-a539-84cb78fa9dd3",
+      "name": "Agent_Chat_Handler"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Agent_Chat_Talking": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Analyzer_users": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Analyzer_traffic": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Analyzer_metrics": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Anomaly_Monitor": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Входное сообщение": {
+      "main": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM - модель": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Chat_Handler",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сообщение с результатом работы": {
+      "main": [
+        [
+          {
+            "node": "Agent_Data_Reporting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Chat_Handler": {
+      "main": [
+        [
+          {
+            "node": "Сообщение с результатом работы",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bc91c3f8-666e-41dc-b13b-bf178a9d4fd6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "GHbFzWJP86KjPLyo",
+  "tags": []
+}

@@ -1,0 +1,181 @@
+{
+  "name": "Agent_Data_Analyzer_users",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"intent\": \"small_talk\",\n  \"original_message\": \" привет\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1b7e272b-36e8-45de-8ad2-290aef49090c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-thinking-exp-1219",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        220,
+        200
+      ],
+      "id": "cef11397-5cac-4e7b-a5dd-be53fca7fdce",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "users",
+          "mode": "list",
+          "cachedResultName": "users"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        380,
+        200
+      ],
+      "id": "8fe4d370-b86d-465b-a8fb-7211d56af9a8",
+      "name": "postgress",
+      "credentials": {
+        "postgres": {
+          "id": "gXckUjXEe9SZ155f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Роль:** Вы — AI-помощник аналитика данных.\n1) НАДО СДЕЛАТЬ  ЗАПРОС В БД постгресс c помощью инструмента: postgress,\n2) получить данные \n3) затем проанализировать их \n4) ответить на вопрос пользователя.\nЗапрос пользователя:\n{{ $json.original_message }}\nФормат финального вывода:\nответ на вопрос в текстовом формате\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        220,
+        0
+      ],
+      "id": "535457af-773b-43d4-8fdf-c7271a531992",
+      "name": "Agent_Data_Analyzer_users"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 500,
+        "width": 880,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -140
+      ],
+      "id": "7cf2e497-c8b7-4746-9e4b-7f073c74d07a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        0
+      ],
+      "id": "ce4ce732-6c25-4c73-8c13-5a293b35ccb3",
+      "name": "Выходное сообщение",
+      "webhookId": "449bd935-54f3-4a74-8f43-7c291965f2d5",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_users",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "postgress": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_users",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Analyzer_users": {
+      "main": [
+        [
+          {
+            "node": "Выходное сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1553aae1-4617-45eb-a41f-e3cda5a6f334",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "ghtdoZ3oToSOd20d",
+  "tags": []
+}

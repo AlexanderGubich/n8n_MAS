@@ -1,0 +1,278 @@
+{
+  "name": "Agent_Anomaly_Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"intent\": \"small_talk\",\n  \"original_message\": \" привет\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -600,
+        -200
+      ],
+      "id": "4df29572-0bd8-4dcf-947f-ddbcb7d94447",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-thinking-exp-01-21",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        40
+      ],
+      "id": "61069297-0f55-470a-b095-ab0d11857a73",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "metrics",
+          "mode": "list",
+          "cachedResultName": "metrics"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -180,
+        40
+      ],
+      "id": "90df6dca-f477-4348-b0e8-eff97d314149",
+      "name": "postgress",
+      "credentials": {
+        "postgres": {
+          "id": "gXckUjXEe9SZ155f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Роль:** Вы — AI-помощник мониторинга данных.\n1) НАДО СДЕЛАТЬ  ЗАПРОС В БД постгресс c помощью инструмента: postgress ( запрос - простой select * from..)\n2) получить данные \n3) затем проанализировать их \n4) ответить на вопрос пользователя в зависимости от присутствия или отсутствия аномалии\nЗапрос пользователя:\n {{ $json.original_message }}\nФормат финального вывода:\nесли аномалия есть, то формат вывода такой:\n\"anomaly_exists\": есть аномалия - true, нет аномалии - false,\n\"output\": \"развернутый на вопрос\"\n\nответ на вопрос в текстовом формате\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -340,
+        -200
+      ],
+      "id": "2674bba5-938e-467c-a8a8-5a194a548815",
+      "name": "Agent_Anomaly_Monitor"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0].json.output;\n\n// Удалим обертку ```json и пробелы\nconst cleaned = raw.replace(/```json\\n?|```/g, \"\").trim();\n\n// Парсим строку как JSON\nconst parsed = JSON.parse(cleaned);\n\n// Записываем в выходной JSON\nreturn [{ json: parsed }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        -200
+      ],
+      "id": "112a08eb-2d90-4649-817c-dca56cb7b494",
+      "name": "Парсер ответа"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d76b46ff-f3cb-4f3c-bace-b445fcd3d8dc",
+              "leftValue": "={{ $json.anomaly_exists }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        -200
+      ],
+      "id": "dcdffe8b-eb0b-4be4-857e-24d6468586a9",
+      "name": "Логическое условие"
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "=🚨 ОБНАРУЖЕНА ЗНАЧИМАЯ АНОМАЛИЯ (по мнению LLM) 🚨\n\n{{ $json.output }} ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        -260
+      ],
+      "id": "d7ae4ca5-e699-44dc-87ea-e25163bfef1f",
+      "name": "Выходное сообщение",
+      "webhookId": "449bd935-54f3-4a74-8f43-7c291965f2d5",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "=🟢🟢🟢   АНОМАЛИЯ  не обнаружено (по мнению LLM) 🟢🟢🟢  \n{{ $json.output }} ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        -40
+      ],
+      "id": "e1526533-47a5-444e-8845-d8b7d087ba6e",
+      "name": "Выходное сообщение1",
+      "webhookId": "2f3d21e0-18b5-417a-b970-fe0bd1ebdd2f",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 660,
+        "width": 1320,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        -420
+      ],
+      "id": "a3d23703-7d93-44d4-a30e-9817f49763f8",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent_Anomaly_Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Anomaly_Monitor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "postgress": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Anomaly_Monitor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Anomaly_Monitor": {
+      "main": [
+        [
+          {
+            "node": "Парсер ответа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Парсер ответа": {
+      "main": [
+        [
+          {
+            "node": "Логическое условие",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Логическое условие": {
+      "main": [
+        [
+          {
+            "node": "Выходное сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Выходное сообщение1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "84731ea0-2e1f-4edb-ba31-6719ee073528",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "UYbLSxAJ2NqybbRl",
+  "tags": []
+}

@@ -1,0 +1,180 @@
+{
+  "name": "Agent_Data_Analyzer_traffic",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"intent\": \"small_talk\",\n  \"original_message\": \" привет\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        140,
+        -40
+      ],
+      "id": "545c575d-6e51-4c4d-ad6e-4ecef009051e",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-pro-exp",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        360,
+        160
+      ],
+      "id": "5c3eb249-a740-4d46-998c-b54658348d9f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "traffic",
+          "mode": "list",
+          "cachedResultName": "traffic"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        520,
+        160
+      ],
+      "id": "f046c2b2-ad74-4477-a5ca-ad9210f6b6a2",
+      "name": "postgress",
+      "credentials": {
+        "postgres": {
+          "id": "gXckUjXEe9SZ155f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -40
+      ],
+      "id": "c7e53e1a-06d5-4e82-a767-f3289fdda34f",
+      "name": "Telegram",
+      "webhookId": "449bd935-54f3-4a74-8f43-7c291965f2d5",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Роль:** Вы — AI-помощник аналитика данных.\n1) НАДО СДЕЛАТЬ  ЗАПРОС В БД постгресс c помощью инструмента: postgress,\n2) получить данные \n3) затем проанализировать их \n4) ответить на вопрос пользователя.\nЗапрос пользователя:\n{{ $json.original_message }}\nФормат финального вывода:\nответ на вопрос в текстовом формате\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        360,
+        -40
+      ],
+      "id": "314a58ec-4b0b-49d9-9752-25c10ed9bf90",
+      "name": "Agent_Data_Analyzer_traffic"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 540,
+        "width": 820,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        -220
+      ],
+      "id": "77e085d4-e8d8-4cde-946e-6c3e39eeeae8",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_traffic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_traffic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "postgress": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Data_Analyzer_traffic",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Analyzer_traffic": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "82f987ec-b8c0-41c9-9737-6fa391d0d197",
+  "meta": {
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "upqmp5PkVdtNU82y",
+  "tags": []
+}

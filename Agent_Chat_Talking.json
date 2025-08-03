@@ -1,0 +1,139 @@
+{
+  "name": "Agent_Chat_Talking",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"intent\": \"query_data\",\n  \"original_message\": \"кто самый старый пользователь в системе?\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8665687e-e6c1-446a-851e-7e8e9d4d39e1",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelName": "models/learnlm-2.0-flash-experimental",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ],
+      "id": "abc73f09-9950-4835-8e02-0e280067c1ef",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Роль:** Вы — AI-помощник  .\n1) НАДО проанализировать, что спросил пользователь\n2) ответить на вопрос пользователя.\nЗапрос пользователя:\n{{ $json.original_message }}\nпривет\nФормат финального вывода:\nответ на вопрос в текстовом формате",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        220,
+        0
+      ],
+      "id": "7644a8ef-4142-40a7-9ea6-4c39697bd1ad",
+      "name": "Agent_Chat_Talking"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 500,
+        "width": 860,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -140
+      ],
+      "id": "1dc9f526-25de-496c-95d7-659e291230f9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        0
+      ],
+      "id": "3709d27d-8561-4dde-bd84-9abc9f93ae44",
+      "name": "Выходное сообщение",
+      "webhookId": "441a11c2-5055-4522-867b-a5e967c754b1",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent_Chat_Talking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Chat_Talking",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Chat_Talking": {
+      "main": [
+        [
+          {
+            "node": "Выходное сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d5fb8c35-b0c1-4007-85de-a90c5d9c7dd2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "lfcP830CC0aM6vq1",
+  "tags": []
+}

@@ -1,0 +1,349 @@
+{
+  "name": "Agent_Data_Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "d2d61fcf-eab1-4d66-9b79-efa794ff30bf",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "metrics",
+          "mode": "list",
+          "cachedResultName": "metrics"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        200
+      ],
+      "id": "e29bf462-7bdb-4530-9f88-cc98a0afabee",
+      "name": "postgress",
+      "credentials": {
+        "postgres": {
+          "id": "gXckUjXEe9SZ155f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-thinking-exp-1219",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        60,
+        220
+      ],
+      "id": "60af08ad-9a5d-460b-83f2-1e213f3e04f9",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "o5Ev69O5mpfT9fHP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Роль:** Вы — AI-помощник построения отчета данных.\n1) НАДО СДЕЛАТЬ  ЗАПРОС В БД постгресс c помощью инструмента: postgress ( запрос - простой select * from..)\n2) получить данные \n3) затем если сегодняшняя дата: {{ $now }}  -четная, то нужно вернуть такой вывод: \nесли аномалия есть, то формат вывода такой:\n\"date_is_even\":  true,\n\"output\": \"данные, которые мы запросили\"\nа если сегодняшняя дата - нечетная, то ответ должен быть такой:\n\"date_is_even\":  false,\n\"output\": \"данные, которые мы запросили\"\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        60,
+        0
+      ],
+      "id": "35673703-0019-437b-a890-b62dcf7b9818",
+      "name": "Agent_Data_Reporting"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 700,
+        "width": 1780,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -240
+      ],
+      "id": "6504b3df-eb87-4c88-8a82-00d9fffb44a9",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0].json.output;\n\n// Удалим обертку ```json и пробелы\nconst cleaned = raw.replace(/```json\\n?|```/g, \"\").trim();\n\n// Парсим строку как JSON\nconst parsed = JSON.parse(cleaned);\n\n// Записываем в выходной JSON\nreturn [{ json: parsed }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "aeaf1d9b-22f7-440c-9537-a10366dac891",
+      "name": "Парсер ответа"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d76b46ff-f3cb-4f3c-bace-b445fcd3d8dc",
+              "leftValue": "={{ $json.date_is_even }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        40
+      ],
+      "id": "751b2fd6-a072-4e45-a4c9-3a8a51b983ce",
+      "name": "Логическое условие"
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = [];\n\nfor (const item of items) {\n  const dataArray = item.json.output;\n\n  for (const entry of dataArray) {\n    if (entry.metric_name === 'page_views') {\n      result.push({\n        timestamp: entry.timestamp,\n        value: entry.value\n      });\n    }\n  }\n}\n\nreturn [\n  {\n    json: {\n      pageViews: result\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        -120
+      ],
+      "id": "64c307e8-abb4-49a2-b3ad-40fb8e3a66b0",
+      "name": "Подготовка данных для отчета"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0].json.output;\n\n// Шаг 1: группировка по traffic_source_id\nconst trafficViews = {};\n\nfor (const entry of raw) {\n  if (entry.metric_name === 'page_views') {\n    const source = entry.traffic_source_id;\n    const value = entry.value;\n\n    if (!trafficViews[source]) {\n      trafficViews[source] = 0;\n    }\n    trafficViews[source] += value;\n  }\n}\n\n// Шаг 2: подготовка данных для графика\nconst labels = Object.keys(trafficViews).map(id => `Source ${id}`);\nconst values = Object.values(trafficViews);\n\n// Шаг 3: конфигурация QuickChart\nconst chartConfig = {\n  type: \"bar\",\n  data: {\n    labels: labels,\n    datasets: [\n      {\n        label: \"Page Views per Traffic Source\",\n        data: values,\n        backgroundColor: \"rgba(54, 162, 235, 0.6)\"\n      }\n    ]\n  },\n  options: {\n    plugins: {\n      title: {\n        display: true,\n        text: \"Page Views by Traffic Source\"\n      }\n    }\n  }\n};\n\n// Шаг 4: создаём URL для QuickChart\nconst chartUrl = \"https://quickchart.io/chart?c=\" + encodeURIComponent(JSON.stringify(chartConfig));\n\nreturn [\n  {\n    json: {\n      chartUrl: chartUrl\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        200
+      ],
+      "id": "8759bdd2-cb60-4ebf-ad8d-59402a1897b6",
+      "name": "Подготовка и отправка отчета"
+    },
+    {
+      "parameters": {
+        "jsCode": "const labels = [];\nconst values = [];\n\nfor (const entry of items[0].json.pageViews) {\n  labels.push(entry.timestamp.split(\"T\")[0]);  // форматируем дату\n  values.push(entry.value);\n}\n\nconst chartConfig = {\n  type: \"line\",\n  data: {\n    labels: labels,\n    datasets: [\n      {\n        label: \"Page Views\",\n        data: values,\n        fill: false,\n        borderColor: \"blue\"\n      }\n    ]\n  }\n};\n\nconst chartUrl = \"https://quickchart.io/chart?c=\" + encodeURIComponent(JSON.stringify(chartConfig));\n\nreturn [\n  {\n    json: {\n      chartUrl\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -120
+      ],
+      "id": "55c00652-4557-443a-9fef-25dc623c3e59",
+      "name": "Отправка отчета "
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "=Визуализация ( график регулярного мониторинга)\n\n{{ $json.chartUrl }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1060,
+        200
+      ],
+      "id": "9933223ca-27de-487c-8be1-1635dccd2b35",
+      "name": "Выходное сообщение с визуализацией",
+      "webhookId": "da8c5cf3-25ee-48fd-8460-8c918621e928",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "693670210",
+        "text": "=Визуализация ( график регулярного мониторинга)\n\n{{ $json.chartUrl }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        -120
+      ],
+      "id": "3907a57c-5b71-494a-a721-784acf930254",
+      "name": "Выходное сообщение с визуализацией1",
+      "webhookId": "896e7a59-5196-497f-8470-3171fbe5bae2",
+      "credentials": {
+        "telegramApi": {
+          "id": "s5hRmfyJYJCnx3y6",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Agent_Data_Reporting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "postgress": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent_Data_Reporting",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent_Data_Reporting",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent_Data_Reporting": {
+      "main": [
+        [
+          {
+            "node": "Парсер ответа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Парсер ответа": {
+      "main": [
+        [
+          {
+            "node": "Логическое условие",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Логическое условие": {
+      "main": [
+        [
+          {
+            "node": "Подготовка данных для отчета",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Подготовка и отправка отчета",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовка данных для отчета": {
+      "main": [
+        [
+          {
+            "node": "Отправка отчета ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовка и отправка отчета": {
+      "main": [
+        [
+          {
+            "node": "Выходное сообщение с визуализацией",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Отправка отчета ": {
+      "main": [
+        [
+          {
+            "node": "Выходное сообщение с визуализацией1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4003f639-fc82-4755-ab1f-96422c2e4fda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca3e62daddb72f5d101db5b1b02963b76d4545e190a50151b57902fcca605ef8"
+  },
+  "id": "W3DUSJU8hLO9n55j",
+  "tags": []
+}
